@@ -1,0 +1,128 @@
+{
+  "app": {
+    "name": "Expense Tracker",
+    "tagline": "Voice-first money tracking."
+  },
+  "tabs": {
+    "home": "Home",
+    "transactions": "Transactions",
+    "stats": "Stats",
+    "settings": "Settings"
+  },
+  "auth": {
+    "sign_in_title": "Sign in",
+    "sign_in_subtitle": "We'll email you a magic link.",
+    "email_placeholder": "you@example.com",
+    "send_magic_link": "Send magic link",
+    "check_email": "Check your inbox to finish signing in.",
+    "sign_out": "Sign out"
+  },
+  "transaction": {
+    "type": {
+      "income": "Income",
+      "expense": "Expense",
+      "transfer": "Transfer"
+    },
+    "amount": "Amount",
+    "category": "Category",
+    "account": "Account",
+    "date": "Date",
+    "note": "Note",
+    "save": "Save",
+    "edit_title": "Edit transaction",
+    "delete": "Delete transaction",
+    "delete_confirm": "Delete this transaction? This can't be undone.",
+    "delete_confirm_title": "Delete?",
+    "not_found": "Transaction not found.",
+    "updated": "Saved."
+  },
+  "settings": {
+    "language": "App language",
+    "language_hint": "Interface text and date formatting.",
+    "voice_language": "Voice language",
+    "voice_language_hint": "Used for speech-to-text. Independent of the app language.",
+    "parser_mode": "Voice parser",
+    "parser_mode_hint": "AI uses Gemini and translates Arabic notes to English. Regex is local-only and faster but supports fewer phrasings.",
+    "parser_ai": "AI (Gemini)",
+    "parser_regex": "Regex (local)",
+    "gemini_key": "Gemini API key",
+    "gemini_key_hint": "Stored in your profile, not in the app bundle. Get a free key at aistudio.google.com/app/apikey.",
+    "gemini_key_placeholder": "Paste your key here",
+    "gemini_key_save": "Save key",
+    "gemini_key_saved": "Saved.",
+    "gemini_key_clear": "Clear",
+    "gemini_key_show": "Show",
+    "gemini_key_hide": "Hide",
+    "gemini_key_missing": "No key saved.",
+    "section": {
+      "appearance": "Appearance",
+      "voice": "Voice & parsing",
+      "data": "Data",
+      "account": "Account"
+    },
+    "currency": "Default currency",
+    "categories": "Categories",
+    "accounts": "Accounts",
+    "family": "Family",
+    "theme": "Appearance"
+  },
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "save": "Save",
+    "back": "Back",
+    "empty": "Nothing here yet."
+  },
+  "period": {
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "income": "Income",
+    "expense": "Expense",
+    "balance": "Balance"
+  },
+  "voice": {
+    "hint_en": "Tap the mic and say: \"50 pounds on coffee\"",
+    "hint_ar": "Tap the mic and say: \"خمسين جنيه قهوة\"",
+    "listening": "Listening…",
+    "understanding": "Understanding…",
+    "regex_failed": "Couldn't read that — try saying an amount and a category.",
+    "ai_quota": "Couldn't auto-fill — please enter the amount manually.",
+    "no_key": "No Gemini API key set. Add one in Settings → Voice & parsing.",
+    "unsupported": "Voice works in the web build. Mobile native support coming next."
+  },
+  "stats": {
+    "title": "Stats",
+    "by_category": "By category",
+    "no_data": "No transactions in this period yet."
+  },
+  "categories": {
+    "title": "Categories",
+    "add": "Add category",
+    "name": "Name",
+    "name_placeholder": "e.g. Pets",
+    "type": "Type",
+    "color": "Color",
+    "icon": "Icon",
+    "save": "Save category",
+    "name_required": "Name is required."
+  },
+  "category": {
+    "food": "Food",
+    "groceries": "Groceries",
+    "transport": "Transport",
+    "bills": "Bills",
+    "shopping": "Shopping",
+    "entertainment": "Entertainment",
+    "health": "Health",
+    "rent": "Rent",
+    "education": "Education",
+    "other_expense": "Other",
+    "salary": "Salary",
+    "gift": "Gift",
+    "other_income": "Other income"
+  }
+}

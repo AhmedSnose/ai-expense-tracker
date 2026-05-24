@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs.expo.dev)",
+      "Skill(expo:expo-tailwind-setup)",
+      "Bash(npm view *)",
+      "Bash(tasklist)"
+    ]
+  }
+}

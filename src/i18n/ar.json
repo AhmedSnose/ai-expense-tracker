@@ -1,0 +1,128 @@
+{
+  "app": {
+    "name": "متتبع المصاريف",
+    "tagline": "سجّل مصاريفك بالكلام."
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "transactions": "المعاملات",
+    "stats": "الإحصائيات",
+    "settings": "الإعدادات"
+  },
+  "auth": {
+    "sign_in_title": "تسجيل الدخول",
+    "sign_in_subtitle": "هنبعتلك رابط دخول على بريدك.",
+    "email_placeholder": "you@example.com",
+    "send_magic_link": "ابعت الرابط",
+    "check_email": "افتح بريدك علشان تكمل تسجيل الدخول.",
+    "sign_out": "تسجيل الخروج"
+  },
+  "transaction": {
+    "type": {
+      "income": "دخل",
+      "expense": "مصروف",
+      "transfer": "تحويل"
+    },
+    "amount": "المبلغ",
+    "category": "الفئة",
+    "account": "الحساب",
+    "date": "التاريخ",
+    "note": "ملاحظة",
+    "save": "حفظ",
+    "edit_title": "تعديل المعاملة",
+    "delete": "حذف المعاملة",
+    "delete_confirm": "تحذف المعاملة دي؟ مفيش رجوع.",
+    "delete_confirm_title": "حذف؟",
+    "not_found": "المعاملة غير موجودة.",
+    "updated": "تم الحفظ."
+  },
+  "settings": {
+    "language": "لغة التطبيق",
+    "language_hint": "نصوص الواجهة وتنسيق التاريخ.",
+    "voice_language": "لغة الصوت",
+    "voice_language_hint": "تُستخدم لتحويل الكلام إلى نص. مستقلة عن لغة التطبيق.",
+    "parser_mode": "محرك تحليل الكلام",
+    "parser_mode_hint": "الذكاء الاصطناعي يستخدم Gemini ويترجم الملاحظات العربية للإنجليزية. التحليل المحلي أسرع لكنه يدعم عبارات أقل.",
+    "parser_ai": "ذكاء اصطناعي (Gemini)",
+    "parser_regex": "تحليل محلي",
+    "gemini_key": "مفتاح Gemini",
+    "gemini_key_hint": "محفوظ في ملفك الشخصي وليس داخل التطبيق. احصل على مفتاح مجاني من aistudio.google.com/app/apikey.",
+    "gemini_key_placeholder": "الصق المفتاح هنا",
+    "gemini_key_save": "حفظ المفتاح",
+    "gemini_key_saved": "تم الحفظ.",
+    "gemini_key_clear": "مسح",
+    "gemini_key_show": "إظهار",
+    "gemini_key_hide": "إخفاء",
+    "gemini_key_missing": "لا يوجد مفتاح محفوظ.",
+    "section": {
+      "appearance": "المظهر",
+      "voice": "الصوت والتحليل",
+      "data": "البيانات",
+      "account": "الحساب"
+    },
+    "currency": "العملة الافتراضية",
+    "categories": "الفئات",
+    "accounts": "الحسابات",
+    "family": "العائلة",
+    "theme": "المظهر"
+  },
+  "common": {
+    "loading": "جاري التحميل…",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "save": "حفظ",
+    "back": "رجوع",
+    "empty": "لا يوجد شيء هنا بعد."
+  },
+  "period": {
+    "day": "يوم",
+    "month": "شهر",
+    "year": "سنة",
+    "income": "الدخل",
+    "expense": "المصروف",
+    "balance": "الرصيد"
+  },
+  "voice": {
+    "hint_en": "اضغط الميكروفون وقول: \"50 pounds on coffee\"",
+    "hint_ar": "اضغط الميكروفون وقول: \"خمسين جنيه قهوة\"",
+    "listening": "جاري الاستماع…",
+    "understanding": "جاري الفهم…",
+    "regex_failed": "مش فاهم — جرب تقول المبلغ والفئة.",
+    "ai_quota": "ما قدرناش نملا تلقائي — ادخل المبلغ يدويًا.",
+    "no_key": "مفيش مفتاح Gemini. ضيفه من الإعدادات → الصوت والتحليل.",
+    "unsupported": "الصوت متاح على الويب حاليًا. دعم الموبايل قريبًا."
+  },
+  "stats": {
+    "title": "الإحصائيات",
+    "by_category": "حسب الفئة",
+    "no_data": "لا توجد معاملات في هذه الفترة بعد."
+  },
+  "categories": {
+    "title": "الفئات",
+    "add": "إضافة فئة",
+    "name": "الاسم",
+    "name_placeholder": "مثال: حيوانات أليفة",
+    "type": "النوع",
+    "color": "اللون",
+    "icon": "الأيقونة",
+    "save": "حفظ الفئة",
+    "name_required": "الاسم مطلوب."
+  },
+  "category": {
+    "food": "أكل",
+    "groceries": "بقالة",
+    "transport": "مواصلات",
+    "bills": "فواتير",
+    "shopping": "تسوق",
+    "entertainment": "ترفيه",
+    "health": "صحة",
+    "rent": "إيجار",
+    "education": "تعليم",
+    "other_expense": "أخرى",
+    "salary": "راتب",
+    "gift": "هدية",
+    "other_income": "دخل آخر"
+  }
+}
