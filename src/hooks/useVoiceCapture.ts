@@ -24,6 +24,44 @@ type Status = "idle" | "listening" | "error";
 
 const LEVEL_BARS = 12;
 
+function extractNativeTranscript(event: unknown): string {
+  if (!event || typeof event !== "object") return "";
+
+  const rowsRaw = (event as { results?: unknown }).results;
+  if (!Array.isArray(rowsRaw)) {
+    const direct = (event as { transcript?: unknown }).transcript;
+    return typeof direct === "string" ? direct.trim() : "";
+  }
+
+  type Candidate = { text: string; confidence: number };
+  const candidates: Candidate[] = [];
+
+  for (const row of rowsRaw) {
+    if (typeof row === "string") {
+      const text = row.trim();
+      if (text) candidates.push({ text, confidence: -1 });
+      continue;
+    }
+    if (!row || typeof row !== "object") continue;
+
+    const text = (row as { transcript?: unknown }).transcript;
+    const confidenceRaw = (row as { confidence?: unknown }).confidence;
+    const confidence =
+      typeof confidenceRaw === "number" && Number.isFinite(confidenceRaw)
+        ? confidenceRaw
+        : -1;
+
+    if (typeof text === "string") {
+      const trimmed = text.trim();
+      if (trimmed) candidates.push({ text: trimmed, confidence });
+    }
+  }
+
+  if (candidates.length === 0) return "";
+  candidates.sort((a, b) => b.confidence - a.confidence);
+  return candidates[0].text;
+}
+
 function getWebRecognition(): (new () => WebSpeechRecognition) | null {
   if (Platform.OS !== "web" || typeof window === "undefined") return null;
   const w = window as unknown as {
@@ -48,10 +86,15 @@ export function useVoiceCapture() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const rafRef = useRef<number | null>(null);
+  const nativeListenersRef = useRef<{ remove: () => void }[]>([]);
   const interimRef = useRef("");
   const finalRef = useRef("");
 
-  const supported = Platform.OS === "web" && getWebRecognition() !== null;
+  // Voice is supported on web (Web Speech API) and on iOS/Android (expo-speech-recognition).
+  const supported =
+    Platform.OS === "web"
+      ? getWebRecognition() !== null
+      : Platform.OS === "ios" || Platform.OS === "android";
 
   const teardownAudio = useCallback(() => {
     if (rafRef.current !== null) {
@@ -118,12 +161,154 @@ export function useVoiceCapture() {
     }
   }, []);
 
+  const teardownNative = useCallback(() => {
+    for (const sub of nativeListenersRef.current) {
+      try { sub.remove(); } catch { /* noop */ }
+    }
+    nativeListenersRef.current = [];
+    setLevels(new Array(LEVEL_BARS).fill(0));
+  }, []);
+
+  const startNative = useCallback(async () => {
+    const mod = await import("expo-speech-recognition");
+    const { ExpoSpeechRecognitionModule } = mod;
+    teardownNative();
+
+    // Android only needs microphone permission, and requesting it directly
+    // is more reliable for first-time prompt behavior.
+    const current =
+      Platform.OS === "android"
+        ? await ExpoSpeechRecognitionModule.getMicrophonePermissionsAsync()
+        : await ExpoSpeechRecognitionModule.getPermissionsAsync();
+
+    if (!current.granted) {
+      const next =
+        Platform.OS === "android"
+          ? await ExpoSpeechRecognitionModule.requestMicrophonePermissionsAsync()
+          : await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!next.granted) {
+        setError(next.canAskAgain ? "mic.permission_denied" : "mic.permission_blocked");
+        setStatus("error");
+        return;
+      }
+    }
+
+    if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+      setError("mic.service_unavailable");
+      setStatus("error");
+      return;
+    }
+
+    const lang = voiceLanguage === "ar" ? "ar-EG" : "en-US";
+
+    const startSub = ExpoSpeechRecognitionModule.addListener("start", () => {
+      setStatus("listening");
+    });
+    const onNativeResult = (e: { isFinal?: boolean; results?: unknown }) => {
+      const text = extractNativeTranscript(e);
+      if (!text) return;
+      if (e.isFinal) {
+        finalRef.current = (finalRef.current + " " + text).trim();
+        setFinalText(finalRef.current);
+        setInterim("");
+        interimRef.current = "";
+      } else {
+        interimRef.current = text;
+        setInterim(text);
+      }
+    };
+
+    const resultSub = ExpoSpeechRecognitionModule.addListener("result", onNativeResult);
+    let legacyResultsSub: { remove: () => void } | null = null;
+    if (Platform.OS === "android") {
+      try {
+        legacyResultsSub = ExpoSpeechRecognitionModule.addListener(
+          "results" as never,
+          onNativeResult as never
+        );
+      } catch {
+        legacyResultsSub = null;
+      }
+    }
+    const errorSub = ExpoSpeechRecognitionModule.addListener("error", (e) => {
+      const code = e.error;
+      if (code === "no-speech" || code === "aborted" || code === "client") return;
+      if (code === "not-allowed") {
+        setError("mic.permission_denied");
+      } else if (code === "service-not-allowed" || code === "language-not-supported") {
+        setError("mic.service_unavailable");
+      } else {
+        setError(code || "Voice error");
+      }
+      setStatus("error");
+      teardownNative();
+    });
+    const volSub = ExpoSpeechRecognitionModule.addListener("volumechange", (e) => {
+      // value is 0..10; map to bars
+      const v = Math.max(0, Math.min(1, (e.value ?? 0) / 10));
+      const bars = new Array(LEVEL_BARS).fill(0).map((_, i) => {
+        const phase = (Date.now() / 60 + i * 13) % 100;
+        return Math.max(0, v * (0.5 + 0.5 * Math.sin(phase / 8)));
+      });
+      setLevels(bars);
+    });
+    const endSub = ExpoSpeechRecognitionModule.addListener("end", () => {
+      if (!finalRef.current && interimRef.current) {
+        finalRef.current = interimRef.current;
+        setFinalText(interimRef.current);
+      }
+      setStatus((s) => (s === "listening" ? "idle" : s));
+      teardownNative();
+    });
+    const nomatchSub = ExpoSpeechRecognitionModule.addListener("nomatch", () => {
+      setStatus((s) => (s === "listening" ? "idle" : s));
+    });
+    nativeListenersRef.current = [startSub, resultSub, errorSub, volSub, endSub];
+    if (legacyResultsSub) nativeListenersRef.current.push(legacyResultsSub);
+    nativeListenersRef.current.push(nomatchSub);
+
+    try {
+      ExpoSpeechRecognitionModule.start({
+        lang,
+        interimResults: true,
+        // Native dictation is more reliable for short commands in non-continuous mode.
+        continuous: false,
+        maxAlternatives: 1,
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },
+      });
+    } catch (e) {
+      setError((e as Error).message || "Voice error");
+      setStatus("error");
+      teardownNative();
+    }
+  }, [voiceLanguage, teardownNative]);
+
   const start = useCallback(async () => {
     setError(null);
     setInterim("");
     setFinalText("");
     interimRef.current = "";
     finalRef.current = "";
+
+    if (Platform.OS !== "web") {
+      try {
+        await startNative();
+      } catch (e) {
+        const msg = (e as Error)?.message ?? "";
+        // Module not linked = running in Expo Go without a dev build.
+        const isModuleError =
+          msg.includes("not found") ||
+          msg.includes("not linked") ||
+          msg.includes("ExpoSpeechRecognition");
+        setError(
+          isModuleError
+            ? "Voice requires a development build — Expo Go is not supported."
+            : msg || "Voice error"
+        );
+        setStatus("error");
+      }
+      return;
+    }
 
     const Ctor = getWebRecognition();
     if (!Ctor) {
@@ -161,7 +346,6 @@ export function useVoiceCapture() {
     };
     rec.onend = () => {
       teardownAudio();
-      // If we ended without anything finalized, promote whatever interim we have.
       if (!finalRef.current && interimRef.current) {
         finalRef.current = interimRef.current;
         setFinalText(interimRef.current);
@@ -174,9 +358,17 @@ export function useVoiceCapture() {
     } catch {
       // already started; ignore
     }
-  }, [voiceLanguage, setupAudio, teardownAudio]);
+  }, [voiceLanguage, setupAudio, teardownAudio, startNative]);
 
   const stop = useCallback(() => {
+    if (Platform.OS !== "web") {
+      import("expo-speech-recognition")
+        .then(({ ExpoSpeechRecognitionModule }) => {
+          try { ExpoSpeechRecognitionModule.stop(); } catch { /* noop */ }
+        })
+        .catch(() => {});
+      return;
+    }
     try {
       recognitionRef.current?.stop();
     } catch {
@@ -194,14 +386,19 @@ export function useVoiceCapture() {
 
   useEffect(
     () => () => {
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        /* noop */
+      if (Platform.OS === "web") {
+        try { recognitionRef.current?.abort(); } catch { /* noop */ }
+        teardownAudio();
+      } else {
+        teardownNative();
+        import("expo-speech-recognition")
+          .then(({ ExpoSpeechRecognitionModule }) => {
+            try { ExpoSpeechRecognitionModule.abort(); } catch { /* noop */ }
+          })
+          .catch(() => {});
       }
-      teardownAudio();
     },
-    [teardownAudio]
+    [teardownAudio, teardownNative]
   );
 
   return {

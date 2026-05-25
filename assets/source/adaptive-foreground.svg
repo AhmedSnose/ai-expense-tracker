@@ -1,0 +1,17 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Adaptive icon foreground: keep glyph inside 66% safe area (centered ~676x676) -->
+  <g transform="translate(174 224)">
+    <!-- Wallet body -->
+    <rect x="58" y="112" width="560" height="380" rx="64" ry="64" fill="#FFFFFF"/>
+    <path d="M58 176 L 618 176 L 618 136 Q 618 112 594 112 L 82 112 Q 58 112 58 136 Z" fill="#E9E5FF"/>
+    <circle cx="526" cy="304" r="44" fill="#5B4CEE"/>
+    <circle cx="526" cy="304" r="18" fill="#FFFFFF"/>
+    <!-- Microphone glyph -->
+    <g transform="translate(186 208)">
+      <rect x="0" y="0" width="120" height="200" rx="60" ry="60" fill="#5B4CEE"/>
+      <rect x="20" y="20" width="80" height="160" rx="40" ry="40" fill="#FFFFFF"/>
+      <path d="M -28 232 Q -28 296 60 296 Q 148 296 148 232" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round" fill="none"/>
+      <line x1="60" y1="296" x2="60" y2="332" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

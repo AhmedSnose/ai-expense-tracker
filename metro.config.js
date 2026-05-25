@@ -1,5 +1,7 @@
 const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
+const exclusionList =
+  require("metro-config/private/defaults/exclusionList").default;
 const { withNativewind } = require("nativewind/metro");
 
 /** @type {import('expo/metro-config').MetroConfig} */
@@ -28,6 +30,16 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   return context.resolveRequest(context, moduleName, platform);
 };
+
+// Keep Metro from crawling large native build output trees.
+config.resolver.blockList = exclusionList([
+  /android\/build\/.*/,
+  /android\/app\/build\/.*/,
+  /android\/app\/intermediates\/.*/,
+  /ios\/build\/.*/,
+  /ios\/Pods\/.*/,
+  /coverage\/.*/,
+]);
 
 module.exports = withNativewind(config, {
   inlineVariables: false,

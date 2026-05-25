@@ -67,7 +67,7 @@
     "theme": "Appearance"
   },
   "common": {
-    "loading": "Loading…",
+    "loading": "Loading...",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
@@ -86,13 +86,19 @@
   },
   "voice": {
     "hint_en": "Tap the mic and say: \"50 pounds on coffee\"",
-    "hint_ar": "Tap the mic and say: \"خمسين جنيه قهوة\"",
-    "listening": "Listening…",
-    "understanding": "Understanding…",
-    "regex_failed": "Couldn't read that — try saying an amount and a category.",
-    "ai_quota": "Couldn't auto-fill — please enter the amount manually.",
-    "no_key": "No Gemini API key set. Add one in Settings → Voice & parsing.",
+    "hint_ar": "Tap the mic and say: \"khamsin gineeh ahwa\"",
+    "listening": "Listening...",
+    "understanding": "Understanding...",
+    "regex_failed": "Couldn't read that -- try saying an amount and a category.",
+    "ai_quota": "Couldn't auto-fill -- please enter the amount manually.",
+    "no_key": "No Gemini API key set. Add one in Settings -> Voice & parsing.",
     "unsupported": "Voice works in the web build. Mobile native support coming next."
+  },
+  "mic": {
+    "permission_denied": "Microphone access denied. Tap the mic button again to allow.",
+    "permission_blocked": "Mic blocked. Open phone Settings, find this app, tap Permissions, then allow Microphone.",
+    "service_unavailable": "Speech recognition service is unavailable on this device.",
+    "open_settings": "Open Settings"
   },
   "stats": {
     "title": "Stats",
@@ -109,6 +115,18 @@
     "icon": "Icon",
     "save": "Save category",
     "name_required": "Name is required."
+  },
+  "accounts": {
+    "picker_title": "Which account?",
+    "picker_subtitle": "Select an account to continue",
+    "empty": "No accounts found. Add one in the database.",
+    "switch": "Switch Account"
+  },
+  "profiles": {
+    "picker_title": "Who's using the app?",
+    "picker_subtitle": "Select your profile",
+    "empty": "No profiles found.",
+    "switch": "Switch Profile"
   },
   "category": {
     "food": "Food",

@@ -29,42 +29,42 @@ export function useProfile() {
 
 export function useAccounts() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   return useQuery({
-    queryKey: ["accounts", session?.user.id],
-    queryFn: fetchAccounts,
-    enabled: !!session,
+    queryKey: ["accounts", userId],
+    queryFn: () => fetchAccounts(userId!),
+    enabled: !!userId,
   });
 }
 
 export function useCategories() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   return useQuery({
-    queryKey: ["categories", session?.user.id],
-    queryFn: fetchCategories,
-    enabled: !!session,
+    queryKey: ["categories", userId],
+    queryFn: () => fetchCategories(userId!),
+    enabled: !!userId,
   });
 }
 
 export function useTransactions() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   return useQuery({
-    queryKey: ["transactions", session?.user.id],
-    queryFn: fetchTransactions,
-    enabled: !!session,
+    queryKey: ["transactions", userId],
+    queryFn: () => fetchTransactions(userId!),
+    enabled: !!userId,
   });
 }
 
 export function useAddTransaction() {
   const qc = useQueryClient();
   const { session } = useAuth();
-  const { data: profile } = useProfile();
 
   return useMutation({
     mutationFn: (input: NewTransaction) => {
-      if (!session || !profile?.default_family_id) {
-        throw new Error("Not ready");
-      }
-      return createTransaction(profile.default_family_id, session.user.id, input);
+      if (!session) throw new Error("Not signed in");
+      return createTransaction(session.user.id, input);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
@@ -110,12 +110,12 @@ export function useUpdateGeminiKey() {
 
 export function useAddCategory() {
   const qc = useQueryClient();
-  const { data: profile } = useProfile();
+  const { session } = useAuth();
 
   return useMutation({
     mutationFn: (input: NewCategory) => {
-      if (!profile?.default_family_id) throw new Error("No family");
-      return createCategory(profile.default_family_id, input);
+      if (!session) throw new Error("Not signed in");
+      return createCategory(session.user.id, input);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["categories"] });
@@ -125,14 +125,15 @@ export function useAddCategory() {
 
 export function useSeedDefaults() {
   const qc = useQueryClient();
+  const { session } = useAuth();
   const { data: profile } = useProfile();
 
   return useMutation({
     mutationFn: async () => {
-      if (!profile?.default_family_id) throw new Error("No family");
+      if (!session) throw new Error("Not signed in");
       await seedDefaultsIfEmpty(
-        profile.default_family_id,
-        profile.default_currency
+        session.user.id,
+        profile?.default_currency ?? "EGP"
       );
     },
     onSuccess: () => {

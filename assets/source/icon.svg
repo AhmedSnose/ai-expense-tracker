@@ -1,0 +1,24 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6E5BFA"/>
+      <stop offset="1" stop-color="#4938DB"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- Wallet body -->
+  <rect x="232" y="336" width="560" height="380" rx="64" ry="64" fill="#FFFFFF"/>
+  <!-- Wallet flap accent -->
+  <path d="M232 400 L 792 400 L 792 360 Q 792 336 768 336 L 256 336 Q 232 336 232 360 Z" fill="#E9E5FF"/>
+  <!-- Coin slot button on the right -->
+  <circle cx="700" cy="528" r="44" fill="#5B4CEE"/>
+  <circle cx="700" cy="528" r="18" fill="#FFFFFF"/>
+  <!-- Microphone glyph (overlapping wallet, signaling voice entry) -->
+  <g transform="translate(360 432)">
+    <rect x="0" y="0" width="120" height="200" rx="60" ry="60" fill="#5B4CEE"/>
+    <rect x="20" y="20" width="80" height="160" rx="40" ry="40" fill="#FFFFFF"/>
+    <!-- mic stand -->
+    <path d="M -28 232 Q -28 296 60 296 Q 148 296 148 232" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <line x1="60" y1="296" x2="60" y2="332" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round"/>
+  </g>
+</svg>

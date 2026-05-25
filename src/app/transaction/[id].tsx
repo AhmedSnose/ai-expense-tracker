@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft, Trash2 } from "lucide-react-native";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { Button, SectionLabel } from "@/components/ui";
 import { Pressable, ScrollView, Text, TextInput, View } from "@/tw";
 import {
   useAccounts,
@@ -14,6 +15,7 @@ import {
   useTransactions,
   useUpdateTransaction,
 } from "@/hooks/useData";
+import { useResponsive } from "@/lib/responsive";
 import type { TransactionType } from "@/types/db";
 
 const TYPES: TransactionType[] = ["expense", "income"];
@@ -21,6 +23,7 @@ const TYPES: TransactionType[] = ["expense", "income"];
 export default function EditTransactionScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const r = useResponsive();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const txQ = useTransactions();
@@ -54,6 +57,7 @@ export default function EditTransactionScreen() {
     () => (categoriesQ.data ?? []).filter((c) => c.type === type),
     [categoriesQ.data, type]
   );
+  const selectedAccount = accounts.find((a) => a.id === accountId);
 
   function notify(msg: string) {
     if (Platform.OS === "web") window.alert(msg);
@@ -101,11 +105,7 @@ export default function EditTransactionScreen() {
     }
     Alert.alert(title, msg, [
       { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("common.delete"),
-        style: "destructive",
-        onPress: doDelete,
-      },
+      { text: t("common.delete"), style: "destructive", onPress: doDelete },
     ]);
   }
 
@@ -131,13 +131,13 @@ export default function EditTransactionScreen() {
 
   if (!tx) {
     return (
-      <SafeAreaView className="flex-1 bg-bg" style={{ flex: 1 }}>
-        <View className="flex-row items-center gap-2 px-3 pt-4 pb-2">
+      <SafeAreaView edges={["top"]} className="flex-1 bg-bg" style={{ flex: 1 }}>
+        <View className="flex-row items-center gap-2 px-3 pt-3 pb-2">
           <Pressable
             onPress={() => router.back()}
-            className="h-9 w-9 items-center justify-center rounded-full active:bg-bg-muted"
+            className="h-10 w-10 items-center justify-center rounded-full active:bg-bg-muted"
           >
-            <ChevronLeft size={22} color="#9ca3af" />
+            <ChevronLeft size={22} color="#64748b" />
           </Pressable>
         </View>
         <View className="flex-1 items-center justify-center px-6">
@@ -150,31 +150,58 @@ export default function EditTransactionScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" style={{ flex: 1 }}>
-      <View className="flex-row items-center justify-between gap-2 px-3 pt-4 pb-2">
-        <View className="flex-row items-center gap-2 flex-1">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-bg" style={{ flex: 1 }}>
+      {/* Header */}
+      <View
+        className="flex-row items-center justify-between"
+        style={{
+          paddingHorizontal: 12,
+          paddingTop: 10,
+          paddingBottom: 4,
+          gap: 6,
+        }}
+      >
+        <View className="flex-row items-center flex-1" style={{ gap: 6 }}>
           <Pressable
             onPress={() => router.back()}
-            className="h-9 w-9 items-center justify-center rounded-full active:bg-bg-muted"
+            className="items-center justify-center rounded-full active:bg-bg-muted"
+            style={{ width: r.lerp(36, 40), height: r.lerp(36, 40) }}
           >
-            <ChevronLeft size={22} color="#9ca3af" />
+            <ChevronLeft size={r.lerp(20, 22)} color="#64748b" />
           </Pressable>
-          <Text className="text-2xl font-semibold text-fg">
+          <Text
+            className="font-semibold text-fg"
+            style={{ fontSize: r.text.lg }}
+          >
             {t("transaction.edit_title")}
           </Text>
         </View>
         <Pressable
           onPress={confirmDelete}
           disabled={deleteMut.isPending}
-          className="h-9 w-9 items-center justify-center rounded-full active:bg-bg-muted disabled:opacity-40"
+          className="items-center justify-center rounded-full active:bg-bg-muted disabled:opacity-40"
+          style={{ width: r.lerp(36, 40), height: r.lerp(36, 40) }}
         >
-          <Trash2 size={20} color="#ef4444" />
+          <Trash2 size={r.lerp(18, 20)} color="#ef4444" />
         </Pressable>
       </View>
 
-      <ScrollView contentContainerClassName="pb-10">
-        {/* Type toggle */}
-        <View className="mx-5 mt-3 flex-row gap-2">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-32"
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Type segmented */}
+        <View
+          className="flex-row bg-bg-muted"
+          style={{
+            marginHorizontal: r.gutter,
+            marginTop: r.lerp(10, 14),
+            height: r.segmented.height,
+            borderRadius: r.segmented.radius,
+            padding: 3,
+          }}
+        >
           {TYPES.map((tt) => {
             const active = tt === type;
             return (
@@ -184,18 +211,18 @@ export default function EditTransactionScreen() {
                   setType(tt);
                   setCategoryId(null);
                 }}
-                className={`flex-1 items-center rounded-xl border py-3 ${
-                  active
-                    ? "bg-brand-600 border-brand-600"
-                    : "bg-bg-elevated border-border"
+                className={`flex-1 items-center justify-center ${
+                  active ? "bg-bg-elevated" : ""
                 }`}
+                style={{ borderRadius: r.segmented.radius }}
               >
                 <Text
                   className={
                     active
-                      ? "text-base font-medium text-white"
-                      : "text-base text-fg"
+                      ? "font-semibold text-fg"
+                      : "font-medium text-fg-muted"
                   }
+                  style={{ fontSize: r.segmented.fontSize }}
                 >
                   {t(`transaction.type.${tt}`)}
                 </Text>
@@ -204,51 +231,87 @@ export default function EditTransactionScreen() {
           })}
         </View>
 
-        {/* Amount */}
-        <View className="mx-5 mt-5">
-          <Text className="mb-2 text-sm text-fg-muted">
-            {t("transaction.amount")}
+        {/* Big amount display */}
+        <View
+          className="items-center"
+          style={{
+            marginHorizontal: r.gutter,
+            marginTop: r.lerp(14, 22),
+          }}
+        >
+          <Text
+            className="font-semibold uppercase tracking-wider text-fg-subtle"
+            style={{ fontSize: r.amountInput.labelSize }}
+          >
+            {t("transaction.amount")} ·{" "}
+            {selectedAccount?.currency ?? tx.currency}
           </Text>
           <TextInput
             value={amountStr}
-            onChangeText={setAmountStr}
+            onChangeText={(v) => setAmountStr(v.replace(/[^0-9.,]/g, ""))}
             keyboardType="decimal-pad"
-            placeholder="0.00"
-            placeholderTextColor="#9ca3af"
-            className="rounded-xl border border-border bg-bg-elevated px-4 py-4 text-3xl text-fg"
+            placeholder="0"
+            placeholderTextColor="#cbd5e1"
+            className="w-full text-center font-bold text-fg"
+            style={{
+              marginTop: 8,
+              fontSize: r.amountInput.fontSizeBig,
+              paddingVertical: 6,
+            }}
+          />
+          <View
+            className="bg-border"
+            style={{ height: 1, width: r.lerp(96, 140) }}
           />
         </View>
 
         {/* Category */}
-        <View className="mt-6">
-          <Text className="mx-5 mb-2 text-sm text-fg-muted">
-            {t("transaction.category")}
-          </Text>
+        <View style={{ marginTop: r.lerp(20, 28) }}>
+          <View style={{ paddingHorizontal: r.gutter, marginBottom: 10 }}>
+            <SectionLabel>{t("transaction.category")}</SectionLabel>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerClassName="px-5 gap-3"
+            contentContainerStyle={{
+              paddingHorizontal: r.gutter,
+              gap: r.lerp(10, 14),
+            }}
           >
             {categories.map((c) => {
               const active = c.id === categoryId;
               const label = c.i18n_key ? t(c.i18n_key) : c.name;
+              const tile = r.lerp(52, 64);
               return (
                 <Pressable
                   key={c.id}
                   onPress={() => setCategoryId(c.id)}
-                  className={`items-center gap-1.5 ${active ? "opacity-100" : "opacity-70"}`}
+                  className="items-center"
+                  style={{ width: r.lerp(64, 76), gap: 6 }}
                 >
                   <View
-                    className="h-14 w-14 items-center justify-center rounded-2xl"
+                    className="items-center justify-center"
                     style={{
+                      width: tile,
+                      height: tile,
+                      borderRadius: r.lerp(14, 18),
                       backgroundColor: c.color ?? "#64748b",
-                      borderWidth: active ? 2 : 0,
-                      borderColor: "#1f2937",
+                      opacity: active ? 1 : 0.55,
+                      borderWidth: active ? 3 : 0,
+                      borderColor: "#fff",
                     }}
                   >
-                    <CategoryIcon name={c.icon} size={24} />
+                    <CategoryIcon name={c.icon} size={r.lerp(22, 26)} />
                   </View>
-                  <Text className="text-xs text-fg">{label}</Text>
+                  <Text
+                    numberOfLines={1}
+                    className={
+                      active ? "font-semibold text-fg" : "text-fg-muted"
+                    }
+                    style={{ fontSize: r.text.xs }}
+                  >
+                    {label}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -256,14 +319,17 @@ export default function EditTransactionScreen() {
         </View>
 
         {/* Account */}
-        <View className="mt-6">
-          <Text className="mx-5 mb-2 text-sm text-fg-muted">
-            {t("transaction.account")}
-          </Text>
+        <View style={{ marginTop: r.lerp(20, 28) }}>
+          <View style={{ paddingHorizontal: r.gutter, marginBottom: 10 }}>
+            <SectionLabel>{t("transaction.account")}</SectionLabel>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerClassName="px-5 gap-2"
+            contentContainerStyle={{
+              paddingHorizontal: r.gutter,
+              gap: 8,
+            }}
           >
             {accounts.map((a) => {
               const active = a.id === accountId;
@@ -271,13 +337,24 @@ export default function EditTransactionScreen() {
                 <Pressable
                   key={a.id}
                   onPress={() => setAccountId(a.id)}
-                  className={`rounded-full border px-4 py-2 ${
+                  className={`rounded-full border ${
                     active
                       ? "bg-brand-600 border-brand-600"
                       : "bg-bg-elevated border-border"
                   }`}
+                  style={{
+                    paddingHorizontal: r.lerp(14, 16),
+                    paddingVertical: r.lerp(8, 10),
+                  }}
                 >
-                  <Text className={active ? "text-white" : "text-fg"}>
+                  <Text
+                    className={
+                      active
+                        ? "font-semibold text-white"
+                        : "font-medium text-fg"
+                    }
+                    style={{ fontSize: r.text.sm }}
+                  >
                     {a.name} · {a.currency}
                   </Text>
                 </Pressable>
@@ -287,52 +364,53 @@ export default function EditTransactionScreen() {
         </View>
 
         {/* Note */}
-        <View className="mx-5 mt-6">
-          <Text className="mb-2 text-sm text-fg-muted">
-            {t("transaction.note")}
-          </Text>
+        <View
+          style={{
+            marginHorizontal: r.gutter,
+            marginTop: r.lerp(20, 28),
+          }}
+        >
+          <SectionLabel className="mb-2">{t("transaction.note")}</SectionLabel>
           <TextInput
             value={note}
             onChangeText={setNote}
-            placeholder="…"
-            placeholderTextColor="#9ca3af"
-            className="rounded-xl border border-border bg-bg-elevated px-4 py-3 text-base text-fg"
+            placeholder={t("transaction.note")}
+            placeholderTextColor="#94a3b8"
+            className="border border-border bg-bg-elevated text-fg"
+            style={{
+              borderRadius: r.lerp(14, 18),
+              paddingHorizontal: r.lerp(12, 16),
+              paddingVertical: r.lerp(10, 14),
+              fontSize: r.text.base,
+            }}
           />
         </View>
-
-        {/* Actions */}
-        <View className="mx-5 mt-8 gap-3">
-          <Pressable
-            onPress={save}
-            disabled={updateMut.isPending}
-            className="items-center rounded-xl bg-brand-600 py-4 active:bg-brand-700 disabled:opacity-60"
-          >
-            {updateMut.isPending ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text className="text-base font-medium text-white">
-                {t("transaction.save")}
-              </Text>
-            )}
-          </Pressable>
-          <Pressable
-            onPress={confirmDelete}
-            disabled={deleteMut.isPending}
-            className="flex-row items-center justify-center gap-2 rounded-xl border border-danger py-3 active:bg-bg-muted disabled:opacity-60"
-          >
-            {deleteMut.isPending ? (
-              <ActivityIndicator color="#ef4444" />
-            ) : (
-              <>
-                <Trash2 size={18} color="#ef4444" />
-                <Text className="text-base font-medium text-danger">
-                  {t("transaction.delete")}
-                </Text>
-              </>
-            )}
-          </Pressable>
-        </View>
       </ScrollView>
+
+      {/* Sticky actions */}
+      <View
+        className="absolute left-0 right-0 bottom-0 border-t border-border bg-bg"
+        style={{
+          paddingHorizontal: r.gutter,
+          paddingTop: 10,
+          paddingBottom: Platform.OS === "ios" ? 28 : 14,
+          gap: 8,
+        }}
+      >
+        <Button
+          label={t("transaction.save")}
+          onPress={save}
+          loading={updateMut.isPending}
+          size="lg"
+        />
+        <Button
+          label={t("transaction.delete")}
+          variant="danger"
+          icon={<Trash2 size={16} color="#ef4444" />}
+          onPress={confirmDelete}
+          loading={deleteMut.isPending}
+        />
+      </View>
     </SafeAreaView>
   );
 }

@@ -8,6 +8,7 @@ import {
   type PeriodKind,
   type PeriodRange,
 } from "@/lib/period";
+import { useResponsive } from "@/lib/responsive";
 
 const KINDS: PeriodKind[] = ["day", "month", "year"];
 
@@ -20,10 +21,25 @@ export function PeriodPicker({
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const r = useResponsive();
+  const navBtn = r.lerp(26, 32);
 
   return (
-    <View className="mx-5 mt-3 rounded-2xl border border-border bg-bg-elevated">
-      <View className="flex-row p-1">
+    <View
+      style={{
+        marginHorizontal: r.gutter,
+        marginTop: r.lerp(6, 10),
+        gap: r.lerp(6, 8),
+      }}
+    >
+      <View
+        className="flex-row bg-bg-muted"
+        style={{
+          height: r.segmented.height,
+          borderRadius: r.segmented.radius,
+          padding: 3,
+        }}
+      >
         {KINDS.map((k) => {
           const active = range.kind === k;
           return (
@@ -33,16 +49,18 @@ export function PeriodPicker({
                 if (k === range.kind) return;
                 onChange({ ...range, kind: k });
               }}
-              className={`flex-1 items-center rounded-xl py-2 ${
+              className={`flex-1 items-center justify-center ${
                 active ? "bg-brand-600" : ""
               }`}
+              style={{ borderRadius: r.segmented.radius }}
             >
               <Text
                 className={
                   active
-                    ? "text-sm font-medium text-white"
-                    : "text-sm text-fg-muted"
+                    ? "font-semibold text-white"
+                    : "font-medium text-fg-muted"
                 }
+                style={{ fontSize: r.segmented.fontSize }}
               >
                 {t(`period.${k}`)}
               </Text>
@@ -50,21 +68,26 @@ export function PeriodPicker({
           );
         })}
       </View>
-      <View className="flex-row items-center justify-between border-t border-border px-2 py-2">
+      <View className="flex-row items-center justify-between">
         <Pressable
           onPress={() => onChange(shiftPeriod(range, -1))}
-          className="h-9 w-9 items-center justify-center rounded-full active:bg-bg-muted"
+          className="items-center justify-center rounded-full bg-bg-muted active:bg-border"
+          style={{ width: navBtn, height: navBtn }}
         >
-          <ChevronLeft size={18} color="#9ca3af" />
+          <ChevronLeft size={r.lerp(14, 18)} color="#64748b" />
         </Pressable>
-        <Text className="text-sm font-medium text-fg">
+        <Text
+          className="font-semibold text-fg"
+          style={{ fontSize: r.text.sm }}
+        >
           {formatPeriodLabel(range, lang)}
         </Text>
         <Pressable
           onPress={() => onChange(shiftPeriod(range, 1))}
-          className="h-9 w-9 items-center justify-center rounded-full active:bg-bg-muted"
+          className="items-center justify-center rounded-full bg-bg-muted active:bg-border"
+          style={{ width: navBtn, height: navBtn }}
         >
-          <ChevronRight size={18} color="#9ca3af" />
+          <ChevronRight size={r.lerp(14, 18)} color="#64748b" />
         </Pressable>
       </View>
     </View>

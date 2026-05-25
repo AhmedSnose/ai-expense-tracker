@@ -9,6 +9,15 @@ import type {
   Transaction,
 } from "@/types/db";
 
+function throwIfMissingUserColumn(error: unknown): void {
+  const msg = (error as { message?: string } | null)?.message ?? "";
+  if (msg.includes(".user_id does not exist")) {
+    throw new Error(
+      "Database schema is outdated. Run supabase migration 0005_remove_family_scope.sql."
+    );
+  }
+}
+
 export type NewCategory = {
   name: string;
   type: CategoryType;
@@ -38,45 +47,56 @@ export async function updateGeminiKey(
   if (error) throw error;
 }
 
-export async function fetchAccounts(): Promise<Account[]> {
+export async function fetchAccounts(userId: string): Promise<Account[]> {
   const { data, error } = await supabase
     .from("accounts")
-    .select("*")
+    .select("id,user_id,name,type,currency,initial_balance,icon,color,archived")
+    .eq("user_id", userId)
     .eq("archived", false)
     .order("created_at", { ascending: true });
-  if (error) throw error;
+  if (error) {
+    throwIfMissingUserColumn(error);
+    throw error;
+  }
   return (data ?? []) as Account[];
 }
 
-export async function fetchCategories(): Promise<Category[]> {
+export async function fetchCategories(userId: string): Promise<Category[]> {
   const { data, error } = await supabase
     .from("categories")
     .select("*")
+    .eq("user_id", userId)
     .eq("archived", false)
     .order("created_at", { ascending: true });
-  if (error) throw error;
+  if (error) {
+    throwIfMissingUserColumn(error);
+    throw error;
+  }
   return (data ?? []) as Category[];
 }
 
-export async function fetchTransactions(): Promise<Transaction[]> {
+export async function fetchTransactions(userId: string): Promise<Transaction[]> {
   const { data, error } = await supabase
     .from("transactions")
     .select("*")
+    .eq("user_id", userId)
     .order("occurred_at", { ascending: false })
     .limit(200);
-  if (error) throw error;
+  if (error) {
+    throwIfMissingUserColumn(error);
+    throw error;
+  }
   return (data ?? []) as Transaction[];
 }
 
 export async function createTransaction(
-  familyId: string,
   userId: string,
   input: NewTransaction
 ): Promise<Transaction> {
   const { data, error } = await supabase
     .from("transactions")
     .insert({
-      family_id: familyId,
+      user_id: userId,
       created_by: userId,
       occurred_at: input.occurred_at ?? new Date().toISOString(),
       source: input.source ?? "manual",
@@ -121,13 +141,13 @@ export async function deleteTransaction(id: string): Promise<void> {
 }
 
 export async function createCategory(
-  familyId: string,
+  userId: string,
   input: NewCategory
 ): Promise<Category> {
   const { data, error } = await supabase
     .from("categories")
     .insert({
-      family_id: familyId,
+      user_id: userId,
       name: input.name,
       type: input.type,
       icon: input.icon,
@@ -140,37 +160,43 @@ export async function createCategory(
 }
 
 export async function seedDefaultsIfEmpty(
-  familyId: string,
+  userId: string,
   defaultCurrency: string
 ): Promise<void> {
   const [accounts, categories] = await Promise.all([
-    fetchAccounts(),
-    fetchCategories(),
+    fetchAccounts(userId),
+    fetchCategories(userId),
   ]);
 
-  const tasks: Promise<unknown>[] = [];
+  const tasks: PromiseLike<unknown>[] = [];
 
   if (accounts.length === 0) {
     tasks.push(
-      supabase.from("accounts").insert(
-        DEFAULT_ACCOUNTS.map((a) => ({
-          family_id: familyId,
-          currency: defaultCurrency,
-          ...a,
-        }))
-      )
+      supabase
+        .from("accounts")
+        .insert(
+          DEFAULT_ACCOUNTS.map((a) => ({
+            user_id: userId,
+            currency: defaultCurrency,
+            ...a,
+          }))
+        )
+        .then()
     );
   }
 
   if (categories.length === 0) {
     tasks.push(
-      supabase.from("categories").insert(
-        DEFAULT_CATEGORIES.map((c) => ({
-          family_id: familyId,
-          name: c.i18n_key,
-          ...c,
-        }))
-      )
+      supabase
+        .from("categories")
+        .insert(
+          DEFAULT_CATEGORIES.map((c) => ({
+            user_id: userId,
+            name: c.i18n_key,
+            ...c,
+          }))
+        )
+        .then()
     );
   }
 

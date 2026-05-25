@@ -4,7 +4,21 @@
       "WebFetch(domain:docs.expo.dev)",
       "Skill(expo:expo-tailwind-setup)",
       "Bash(npm view *)",
-      "Bash(tasklist)"
+      "Bash(tasklist)",
+      "PowerShell(Get-ChildItem -Path \"d:\\\\This PC\\\\expense tracker with voice command\\\\expense-tracker\\\\assets\" -Recurse -Force | Select-Object FullName, @{Name=\"Size\";Expression={$_.Length}} | Format-Table -AutoSize)",
+      "PowerShell(npx expo install expo-audio)",
+      "PowerShell(npm install --save-dev sharp)",
+      "PowerShell(npm view expo-speech-recognition versions --json 2>$null)",
+      "PowerShell(npm view expo-speech-recognition peerDependencies --json 2>$null)",
+      "PowerShell(npm view expo-speech-recognition version 2>$null)",
+      "PowerShell(npx expo install expo-speech-recognition)",
+      "Bash(xargs grep -l \"addListener\")",
+      "PowerShell(Set-Location \"d:\\\\This PC\\\\expense tracker with voice command\\\\expense-tracker\"; $out = npx tsc --noEmit 2>&1 | Out-String; if \\($out.Trim\\(\\)\\) { $out } else { \"✓ No TypeScript errors\" })",
+      "Bash(Remove-Item *)",
+      "PowerShell(cmd /c \"rd /s /q \"\"D:\\\\This PC\\\\expense tracker with voice command\\\\expense-tracker\\\\_node_modules\"\"\")",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Set-ItemProperty *)",
+      "Bash(Select-Object Name, Attributes)"
     ]
   }
 }

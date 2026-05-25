@@ -1,0 +1,11 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Themed Android monochrome: a single white silhouette in 66% safe area -->
+  <g transform="translate(174 224)" fill="#FFFFFF">
+    <rect x="58" y="112" width="560" height="380" rx="64" ry="64"/>
+    <g transform="translate(186 208)">
+      <rect x="0" y="0" width="120" height="200" rx="60" ry="60"/>
+      <path d="M -28 232 Q -28 296 60 296 Q 148 296 148 232 Z" />
+      <rect x="50" y="296" width="20" height="40"/>
+    </g>
+  </g>
+</svg>

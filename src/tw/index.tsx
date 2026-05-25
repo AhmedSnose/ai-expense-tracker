@@ -19,7 +19,8 @@ import {
 export const Link = (
   props: React.ComponentProps<typeof RouterLink> & { className?: string }
 ) => {
-  return useCssElement(RouterLink, props, { className: "style" });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(RouterLink, props, { className: "style" });
 };
 
 Link.Trigger = RouterLink.Trigger;
@@ -54,7 +55,8 @@ export const ScrollView = (
     contentContainerClassName?: string;
   }
 ) => {
-  return useCssElement(RNScrollView, props, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(RNScrollView, props, {
     className: "style",
     contentContainerClassName: "contentContainerStyle",
   });
@@ -64,7 +66,8 @@ ScrollView.displayName = "CSS(ScrollView)";
 export const Pressable = (
   props: React.ComponentProps<typeof RNPressable> & { className?: string }
 ) => {
-  return useCssElement(RNPressable, props, { className: "style" });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(RNPressable, props, { className: "style" });
 };
 Pressable.displayName = "CSS(Pressable)";
 
@@ -82,7 +85,8 @@ export const AnimatedScrollView = (
     contentContainerClassName?: string;
   }
 ) => {
-  return useCssElement(Animated.ScrollView, props, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(Animated.ScrollView, props, {
     className: "style",
     contentClassName: "contentContainerStyle",
     contentContainerClassName: "contentContainerStyle",
@@ -92,7 +96,7 @@ export const AnimatedScrollView = (
 function XXTouchableHighlight(
   props: React.ComponentProps<typeof RNTouchableHighlight>
 ) {
-  const { underlayColor, ...style } = StyleSheet.flatten(props.style) || {};
+  const { underlayColor, ...style } = (StyleSheet.flatten(props.style) || {}) as Record<string, unknown>;
   return (
     <RNTouchableHighlight
       underlayColor={underlayColor as string | undefined}
@@ -107,6 +111,7 @@ export const TouchableHighlight = (
     className?: string;
   }
 ) => {
-  return useCssElement(XXTouchableHighlight, props, { className: "style" });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(XXTouchableHighlight, props, { className: "style" });
 };
 TouchableHighlight.displayName = "CSS(TouchableHighlight)";

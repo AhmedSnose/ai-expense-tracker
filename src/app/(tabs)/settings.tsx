@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 
 import { GeminiKeyRow } from "@/components/GeminiKeyRow";
+import { ScreenHeader, SectionLabel } from "@/components/ui";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 import { setAppLanguage, type AppLanguage } from "@/i18n";
 import {
@@ -14,23 +15,35 @@ import {
   type ParserMode,
   type VoiceLanguage,
 } from "@/lib/settings";
-import { supabase } from "@/services/supabase";
+import { useAuth } from "@/hooks/useAuth";
+import { useResponsive, type Responsive } from "@/lib/responsive";
 
 function Section({
   title,
   children,
+  r,
 }: {
   title: string;
   children: React.ReactNode;
+  r: Responsive;
 }) {
   return (
-    <View className="mt-6">
-      <Text className="mx-5 mb-2 text-xs font-semibold uppercase text-fg-subtle">
-        {title}
-      </Text>
-      <View className="border-y border-border bg-bg-elevated">{children}</View>
+    <View style={{ marginTop: r.lerp(14, 18) }}>
+      <View style={{ marginHorizontal: r.gutter, marginBottom: 6 }}>
+        <SectionLabel>{title}</SectionLabel>
+      </View>
+      <View
+        className="overflow-hidden border border-border bg-bg-elevated"
+        style={{ marginHorizontal: r.gutter, borderRadius: r.lerp(14, 18) }}
+      >
+        {children}
+      </View>
     </View>
   );
+}
+
+function Divider() {
+  return <View className="bg-border" style={{ height: 1 }} />;
 }
 
 function NavRow({
@@ -38,27 +51,36 @@ function NavRow({
   value,
   onPress,
   destructive,
+  r,
 }: {
   label: string;
   value?: string;
   onPress?: () => void;
   destructive?: boolean;
+  r: Responsive;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center justify-between px-5 py-4 active:bg-bg-muted"
+      className="flex-row items-center justify-between active:bg-bg-muted"
+      style={{
+        paddingHorizontal: r.lerp(12, 16),
+        paddingVertical: r.lerp(10, 14),
+      }}
     >
       <Text
-        className={`text-base ${destructive ? "text-danger" : "text-fg"}`}
+        className={`${destructive ? "text-danger" : "text-fg"} font-medium`}
+        style={{ fontSize: r.text.sm }}
       >
         {label}
       </Text>
-      <View className="flex-row items-center gap-1">
+      <View className="flex-row items-center" style={{ gap: 4 }}>
         {value ? (
-          <Text className="text-base text-fg-muted">{value}</Text>
+          <Text className="text-fg-muted" style={{ fontSize: r.text.sm }}>
+            {value}
+          </Text>
         ) : null}
-        {onPress ? <ChevronRight size={18} color="#9ca3af" /> : null}
+        {onPress ? <ChevronRight size={16} color="#94a3b8" /> : null}
       </View>
     </Pressable>
   );
@@ -70,44 +92,65 @@ function SegmentedRow<T extends string>({
   value,
   options,
   onChange,
+  r,
 }: {
   label: string;
   hint?: string;
   value: T;
-  options: Array<{ value: T; label: string }>;
+  options: { value: T; label: string }[];
   onChange: (next: T) => void;
+  r: Responsive;
 }) {
   return (
-    <View className="px-5 py-4">
-      <Text className="text-base text-fg">{label}</Text>
-      {hint ? (
-        <Text className="mt-1 text-xs text-fg-muted">{hint}</Text>
-      ) : null}
-      <View className="mt-3 flex-row gap-2">
-        {options.map((opt) => {
-          const active = opt.value === value;
-          return (
-            <Pressable
-              key={opt.value}
-              onPress={() => onChange(opt.value)}
-              className={`flex-1 items-center rounded-lg border py-2 ${
-                active
-                  ? "bg-brand-600 border-brand-600"
-                  : "bg-bg border-border"
-              }`}
+    <View
+      style={{
+        paddingHorizontal: r.lerp(12, 16),
+        paddingVertical: r.lerp(10, 14),
+      }}
+    >
+      <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+        <View className="flex-1">
+          <Text className="font-medium text-fg" style={{ fontSize: r.text.sm }}>
+            {label}
+          </Text>
+          {hint ? (
+            <Text
+              className="text-fg-muted"
+              style={{ marginTop: 2, fontSize: r.text.xs }}
             >
-              <Text
-                className={
-                  active
-                    ? "text-sm font-medium text-white"
-                    : "text-sm text-fg"
-                }
+              {hint}
+            </Text>
+          ) : null}
+        </View>
+        <View
+          className="flex-row bg-bg-muted"
+          style={{ borderRadius: 9999, padding: 2 }}
+        >
+          {options.map((opt) => {
+            const active = opt.value === value;
+            return (
+              <Pressable
+                key={opt.value}
+                onPress={() => onChange(opt.value)}
+                className={active ? "bg-brand-600" : ""}
+                style={{
+                  borderRadius: 9999,
+                  paddingHorizontal: r.lerp(10, 12),
+                  paddingVertical: r.lerp(4, 6),
+                }}
               >
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text
+                  className={
+                    active ? "font-semibold text-white" : "font-medium text-fg-muted"
+                  }
+                  style={{ fontSize: r.text.xs }}
+                >
+                  {opt.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -116,7 +159,9 @@ function SegmentedRow<T extends string>({
 export default function SettingsTab() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const r = useResponsive();
   const settings = useSettings();
+  const auth = useAuth();
   const currentLang = i18n.language as AppLanguage;
 
   async function switchAppLanguage(next: AppLanguage) {
@@ -133,64 +178,77 @@ export default function SettingsTab() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" style={{ flex: 1 }}>
-      <View className="px-5 pt-4 pb-2">
-        <Text className="text-2xl font-semibold text-fg">
-          {t("tabs.settings")}
-        </Text>
-      </View>
-      <ScrollView className="flex-1" contentContainerClassName="pb-10">
-        <Section title={t("settings.section.appearance")}>
+    <SafeAreaView edges={["top"]} className="flex-1 bg-bg" style={{ flex: 1 }}>
+      <ScreenHeader title={t("tabs.settings")} />
+      <ScrollView className="flex-1" contentContainerClassName="pb-32">
+        <Section title={t("settings.section.appearance")} r={r}>
           <SegmentedRow<AppLanguage>
             label={t("settings.language")}
             hint={t("settings.language_hint")}
             value={currentLang === "ar" ? "ar" : "en"}
             options={[
-              { value: "en", label: "English" },
-              { value: "ar", label: "العربية" },
+              { value: "en", label: "EN" },
+              { value: "ar", label: "AR" },
             ]}
             onChange={switchAppLanguage}
+            r={r}
           />
         </Section>
 
-        <Section title={t("settings.section.voice")}>
+        <Section title={t("settings.section.voice")} r={r}>
           <SegmentedRow<VoiceLanguage>
             label={t("settings.voice_language")}
             hint={t("settings.voice_language_hint")}
             value={settings.voiceLanguage}
             options={[
-              { value: "en", label: "English" },
-              { value: "ar", label: "العربية" },
+              { value: "en", label: "EN" },
+              { value: "ar", label: "AR" },
             ]}
             onChange={setVoiceLanguage}
+            r={r}
           />
-          <View className="h-px bg-border" />
+          <Divider />
           <SegmentedRow<ParserMode>
             label={t("settings.parser_mode")}
             hint={t("settings.parser_mode_hint")}
             value={settings.parserMode}
             options={[
-              { value: "ai", label: t("settings.parser_ai") },
-              { value: "regex", label: t("settings.parser_regex") },
+              { value: "ai", label: "AI" },
+              { value: "regex", label: "Regex" },
             ]}
             onChange={setParserMode}
+            r={r}
           />
-          <View className="h-px bg-border" />
-          <GeminiKeyRow />
+          <Divider />
+          <View
+            style={{
+              paddingHorizontal: r.lerp(12, 16),
+              paddingVertical: r.lerp(10, 14),
+            }}
+          >
+            <Text className="font-medium text-fg" style={{ fontSize: r.text.sm }}>
+              {t("settings.gemini_key")}
+            </Text>
+            <View style={{ marginTop: 8 }}>
+              <GeminiKeyRow />
+            </View>
+          </View>
         </Section>
 
-        <Section title={t("settings.section.data")}>
+        <Section title={t("settings.section.data")} r={r}>
           <NavRow
             label={t("settings.categories")}
             onPress={() => router.push("/categories")}
+            r={r}
           />
         </Section>
 
-        <Section title={t("settings.section.account")}>
+        <Section title={t("settings.section.account")} r={r}>
           <NavRow
             label={t("auth.sign_out")}
             destructive
-            onPress={() => supabase.auth.signOut()}
+            onPress={() => auth.signOut().catch(() => {})}
+            r={r}
           />
         </Section>
       </ScrollView>

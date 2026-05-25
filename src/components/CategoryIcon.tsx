@@ -124,7 +124,6 @@ export const CATEGORY_ICON_CHOICES: CategoryIconName[] = [
   "Stethoscope",
   "Dumbbell",
   "Gift",
-  "Cake",
   "Baby",
   "Dog",
   "Globe",

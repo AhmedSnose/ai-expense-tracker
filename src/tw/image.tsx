@@ -28,7 +28,8 @@ function CSSImage(props: React.ComponentProps<typeof AnimatedExpoImage>) {
 export const Image = (
   props: React.ComponentProps<typeof CSSImage> & { className?: string }
 ) => {
-  return useCssElement(CSSImage, props, { className: "style" });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (useCssElement as any)(CSSImage, props, { className: "style" });
 };
 
 Image.displayName = "CSS(Image)";
