@@ -22,6 +22,9 @@ export function PeriodPicker({
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const r = useResponsive();
+  const isRTL = i18n.dir() === "rtl";
+  const PrevIcon = isRTL ? ChevronRight : ChevronLeft;
+  const NextIcon = isRTL ? ChevronLeft : ChevronRight;
   const navBtn = r.lerp(26, 32);
 
   return (
@@ -74,7 +77,7 @@ export function PeriodPicker({
           className="items-center justify-center rounded-full bg-bg-muted active:bg-border"
           style={{ width: navBtn, height: navBtn }}
         >
-          <ChevronLeft size={r.lerp(14, 18)} color="#64748b" />
+          <PrevIcon size={r.lerp(14, 18)} color="#64748b" />
         </Pressable>
         <Text
           className="font-semibold text-fg"
@@ -87,7 +90,7 @@ export function PeriodPicker({
           className="items-center justify-center rounded-full bg-bg-muted active:bg-border"
           style={{ width: navBtn, height: navBtn }}
         >
-          <ChevronRight size={r.lerp(14, 18)} color="#64748b" />
+          <NextIcon size={r.lerp(14, 18)} color="#64748b" />
         </Pressable>
       </View>
     </View>

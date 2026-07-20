@@ -64,7 +64,14 @@
     "categories": "Categories",
     "accounts": "Accounts",
     "family": "Family",
-    "theme": "Appearance"
+    "theme": "Appearance",
+    "export_excel": "Export to Excel",
+    "import_excel": "Import from Excel",
+    "export_done": "Exported {{count}} transactions.",
+    "export_empty": "No transactions to export yet.",
+    "import_done": "Added {{added}} · skipped {{skipped}} duplicates.",
+    "import_no_accounts": "Add an account before importing.",
+    "excel_error": "Something went wrong. Please try again."
   },
   "common": {
     "loading": "Loading...",

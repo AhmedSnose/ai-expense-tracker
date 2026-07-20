@@ -128,24 +128,32 @@ export function AppTabBar({ state, navigation }: TabBarProps) {
       </View>
 
       {/* Center FAB */}
-      <Pressable
-        onPress={() => router.push("/add")}
-        className="absolute items-center justify-center rounded-full bg-brand-600 active:bg-brand-700"
+      <View
+        pointerEvents="box-none"
         style={{
-          width: fab,
-          height: fab,
-          left: "50%",
-          transform: [{ translateX: -fab / 2 }],
+          position: "absolute",
+          left: 0,
+          right: 0,
           top: -r.tabBar.fabOffset + 8,
-          shadowColor: "#000",
-          shadowOpacity: 0.22,
-          shadowRadius: 10,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 10,
+          alignItems: "center",
         }}
       >
-        <Plus size={r.lerp(20, 26)} color="#fff" strokeWidth={2.5} />
-      </Pressable>
+        <Pressable
+          onPress={() => router.push("/add")}
+          className="items-center justify-center rounded-full bg-brand-600 active:bg-brand-700"
+          style={{
+            width: fab,
+            height: fab,
+            shadowColor: "#000",
+            shadowOpacity: 0.22,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 10,
+          }}
+        >
+          <Plus size={r.lerp(20, 26)} color="#fff" strokeWidth={2.5} />
+        </Pressable>
+      </View>
     </View>
   );
 }

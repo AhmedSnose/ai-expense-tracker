@@ -38,6 +38,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Raw Supabase export used for one-time seed import (contains private data/keys)
+supabase-data.sql
+*.backup.gz
+
 example
 
 # generated native folders
@@ -46,3 +50,9 @@ example
 
 # local reference projects (not part of this codebase)
 skyloov-crm-nextjs-v2/
+
+# Codex CLI scratch output
+.codex/
+
+# Generated test spreadsheets (from scripts/*-xlsx.mjs)
+*.xlsx

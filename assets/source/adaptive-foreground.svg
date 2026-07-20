@@ -1,17 +1,32 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <!-- Adaptive icon foreground: keep glyph inside 66% safe area (centered ~676x676) -->
-  <g transform="translate(174 224)">
-    <!-- Wallet body -->
-    <rect x="58" y="112" width="560" height="380" rx="64" ry="64" fill="#FFFFFF"/>
-    <path d="M58 176 L 618 176 L 618 136 Q 618 112 594 112 L 82 112 Q 58 112 58 136 Z" fill="#E9E5FF"/>
-    <circle cx="526" cy="304" r="44" fill="#5B4CEE"/>
-    <circle cx="526" cy="304" r="18" fill="#FFFFFF"/>
-    <!-- Microphone glyph -->
-    <g transform="translate(186 208)">
-      <rect x="0" y="0" width="120" height="200" rx="60" ry="60" fill="#5B4CEE"/>
-      <rect x="20" y="20" width="80" height="160" rx="40" ry="40" fill="#FFFFFF"/>
-      <path d="M -28 232 Q -28 296 60 296 Q 148 296 148 232" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round" fill="none"/>
-      <line x1="60" y1="296" x2="60" y2="332" stroke="#5B4CEE" stroke-width="20" stroke-linecap="round"/>
+  <!-- Android adaptive foreground: glyph ONLY on transparent bg. The teal
+       background color comes from app.json. Coin r≈262 keeps the mark inside
+       the ~66% safe zone so the OS mask never crops it. -->
+  <defs>
+    <radialGradient id="coin" cx="0.5" cy="0.4" r="0.75">
+      <stop offset="0" stop-color="#0D5C54"/>
+      <stop offset="1" stop-color="#0B3B37"/>
+    </radialGradient>
+  </defs>
+
+  <g transform="translate(512 512) scale(0.87333) translate(-512 -512)">
+    <!-- Coin / aperture -->
+    <circle cx="512" cy="512" r="300" fill="url(#coin)"/>
+    <circle cx="512" cy="512" r="300" fill="none" stroke="#0FA394" stroke-width="10" opacity="0.6"/>
+
+    <!-- Symmetric waveform = voice + bar chart -->
+    <g fill="#FFFFFF">
+      <rect x="368" y="480" width="46" height="64"  rx="23"/>
+      <rect x="440" y="424" width="46" height="176" rx="23"/>
     </g>
+    <rect x="512" y="380" width="46" height="264" rx="23" fill="#5EEAD4"/>
+    <g fill="#FFFFFF">
+      <rect x="584" y="424" width="46" height="176" rx="23"/>
+      <rect x="656" y="480" width="46" height="64"  rx="23"/>
+    </g>
+
+    <!-- Amber record dot -->
+    <circle cx="535" cy="380" r="30" fill="#F5A623"/>
+    <circle cx="535" cy="380" r="30" fill="none" stroke="#0B3B37" stroke-width="8"/>
   </g>
 </svg>

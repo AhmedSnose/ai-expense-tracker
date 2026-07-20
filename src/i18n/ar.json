@@ -64,7 +64,14 @@
     "categories": "الفئات",
     "accounts": "الحسابات",
     "family": "العائلة",
-    "theme": "المظهر"
+    "theme": "المظهر",
+    "export_excel": "تصدير إلى Excel",
+    "import_excel": "استيراد من Excel",
+    "export_done": "تم تصدير {{count}} معاملة.",
+    "export_empty": "لا توجد معاملات للتصدير.",
+    "import_done": "تمت إضافة {{added}} · تم تخطي {{skipped}} مكرر.",
+    "import_no_accounts": "أضف حسابًا قبل الاستيراد.",
+    "excel_error": "حصل خطأ. حاول تاني."
   },
   "common": {
     "loading": "جاري التحميل...",

@@ -18,7 +18,9 @@
       "PowerShell(cmd /c \"rd /s /q \"\"D:\\\\This PC\\\\expense tracker with voice command\\\\expense-tracker\\\\_node_modules\"\"\")",
       "PowerShell(Get-Process *)",
       "PowerShell(Set-ItemProperty *)",
-      "Bash(Select-Object Name, Attributes)"
+      "Bash(Select-Object Name, Attributes)",
+      "Bash(codex --version)",
+      "Bash(where.exe codex *)"
     ]
   }
 }

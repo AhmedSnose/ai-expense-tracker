@@ -1,11 +1,20 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <!-- Themed Android monochrome: a single white silhouette in 66% safe area -->
-  <g transform="translate(174 224)" fill="#FFFFFF">
-    <rect x="58" y="112" width="560" height="380" rx="64" ry="64"/>
-    <g transform="translate(186 208)">
-      <rect x="0" y="0" width="120" height="200" rx="60" ry="60"/>
-      <path d="M -28 232 Q -28 296 60 296 Q 148 296 148 232 Z" />
-      <rect x="50" y="296" width="20" height="40"/>
+  <!-- Android 13+ themed (monochrome) icon: a SINGLE solid silhouette on
+       transparent bg. The OS tints it, so only the alpha shape matters. The
+       coin is a solid disc with the waveform + record dot knocked out. -->
+  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+    <rect width="1024" height="1024" fill="#000"/>
+    <g transform="translate(512 512) scale(0.87333) translate(-512 -512)">
+      <circle cx="512" cy="512" r="300" fill="#FFFFFF"/>
+      <g fill="#000">
+        <rect x="368" y="480" width="46" height="64"  rx="23"/>
+        <rect x="440" y="424" width="46" height="176" rx="23"/>
+        <rect x="512" y="380" width="46" height="264" rx="23"/>
+        <rect x="584" y="424" width="46" height="176" rx="23"/>
+        <rect x="656" y="480" width="46" height="64"  rx="23"/>
+        <circle cx="535" cy="380" r="34"/>
+      </g>
     </g>
-  </g>
+  </mask>
+  <rect width="1024" height="1024" fill="#000" mask="url(#cut)"/>
 </svg>

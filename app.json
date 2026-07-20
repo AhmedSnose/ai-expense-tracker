@@ -15,7 +15,7 @@
         "INTERNET"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#5B4CEE",
+        "backgroundColor": "#0E9F8E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -26,15 +26,23 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Expense Tracker",
       "shortName": "Expenses",
-      "themeColor": "#5B4CEE",
+      "themeColor": "#0E9F8E",
       "backgroundColor": "#F5F7FB"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#5B4CEE",
+          "backgroundColor": "#0E9F8E",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain"
@@ -59,7 +67,10 @@
             "com.google.android.as"
           ]
         }
-      ]
+      ],
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

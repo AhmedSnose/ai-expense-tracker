@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { ChevronLeft, Mic, Square } from "lucide-react-native";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { DateField } from "@/components/DateField";
 import { VoiceMeter } from "@/components/VoiceMeter";
 import { Button, Card, SectionLabel } from "@/components/ui";
 import { Pressable, ScrollView, Text, TextInput, View } from "@/tw";
@@ -37,6 +38,9 @@ export default function AddTab() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [occurredAt, setOccurredAt] = useState<string>(() =>
+    new Date().toISOString()
+  );
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
 
@@ -74,6 +78,7 @@ export default function AddTab() {
     accountId: string | null;
     note: string | null;
     source: "manual" | "voice";
+    occurredAt: string;
   }) {
     if (!Number.isFinite(input.amount) || input.amount <= 0) {
       notify(t("transaction.amount"));
@@ -93,10 +98,12 @@ export default function AddTab() {
         category_id: input.categoryId,
         note: input.note,
         source: input.source,
+        occurred_at: input.occurredAt,
       });
       setAmountStr("");
       setNote("");
       setCategoryId(null);
+      setOccurredAt(new Date().toISOString());
       voice.reset();
       router.push("/(tabs)");
     } catch (e: unknown) {
@@ -133,6 +140,7 @@ export default function AddTab() {
         categoryId: resolvedCategory?.id ?? null,
         accountId: resolvedAccountId,
         note: parsed.note,
+        occurredAt,
         source: "voice",
       });
     }
@@ -185,6 +193,7 @@ export default function AddTab() {
       categoryId: effectiveCategoryId,
       accountId: effectiveAccountId,
       note: note.trim() || null,
+      occurredAt,
       source: "manual",
     });
   }
@@ -480,6 +489,16 @@ export default function AddTab() {
               );
             })}
           </ScrollView>
+        </View>
+
+        {/* Date */}
+        <View
+          style={{
+            marginHorizontal: r.gutter,
+            marginTop: r.lerp(14, 18),
+          }}
+        >
+          <DateField value={occurredAt} onChange={setOccurredAt} />
         </View>
 
         {/* Note */}

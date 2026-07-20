@@ -31,3 +31,24 @@ export function formatDayLabel(iso: string, locale = "en"): string {
     month: "short",
   }).format(d);
 }
+
+export function formatDate(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(d);
+}
+
+export function withDateKeepingTime(baseIso: string, picked: Date): string {
+  const base = new Date(baseIso);
+  const d = new Date(picked);
+  d.setHours(
+    base.getHours(),
+    base.getMinutes(),
+    base.getSeconds(),
+    base.getMilliseconds()
+  );
+  return d.toISOString();
+}

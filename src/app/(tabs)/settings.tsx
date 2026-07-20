@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Alert, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react-native";
 
 import { GeminiKeyRow } from "@/components/GeminiKeyRow";
@@ -9,13 +11,16 @@ import { ScreenHeader, SectionLabel } from "@/components/ui";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 import { setAppLanguage, type AppLanguage } from "@/i18n";
 import {
+  exportTransactionsXlsx,
+  importTransactionsXlsx,
+} from "@/services/excel";
+import {
   setParserMode,
   setVoiceLanguage,
   useSettings,
   type ParserMode,
   type VoiceLanguage,
 } from "@/lib/settings";
-import { useAuth } from "@/hooks/useAuth";
 import { useResponsive, type Responsive } from "@/lib/responsive";
 
 function Section({
@@ -161,8 +166,14 @@ export default function SettingsTab() {
   const router = useRouter();
   const r = useResponsive();
   const settings = useSettings();
-  const auth = useAuth();
+  const queryClient = useQueryClient();
   const currentLang = i18n.language as AppLanguage;
+  const [busy, setBusy] = useState<null | "export" | "import">(null);
+
+  function notify(msg: string) {
+    if (Platform.OS === "web") window.alert(msg);
+    else Alert.alert("", msg);
+  }
 
   async function switchAppLanguage(next: AppLanguage) {
     if (next === currentLang) return;
@@ -174,6 +185,46 @@ export default function SettingsTab() {
           : "Please restart the app for the layout direction to update.";
       if (Platform.OS === "web") window.alert(msg);
       else Alert.alert(t("settings.language"), msg);
+    }
+  }
+
+  async function handleExport() {
+    if (busy) return;
+    setBusy("export");
+    try {
+      const { count } = await exportTransactionsXlsx();
+      notify(
+        count === 0
+          ? t("settings.export_empty")
+          : t("settings.export_done", { count })
+      );
+    } catch {
+      notify(t("settings.excel_error"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleImport() {
+    if (busy) return;
+    setBusy("import");
+    try {
+      const res = await importTransactionsXlsx();
+      if (res) {
+        notify(
+          t("settings.import_done", { added: res.added, skipped: res.skipped })
+        );
+        queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      }
+    } catch (e) {
+      notify(
+        (e as Error).message === "NO_ACCOUNTS"
+          ? t("settings.import_no_accounts")
+          : t("settings.excel_error")
+      );
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -241,13 +292,18 @@ export default function SettingsTab() {
             onPress={() => router.push("/categories")}
             r={r}
           />
-        </Section>
-
-        <Section title={t("settings.section.account")} r={r}>
+          <Divider />
           <NavRow
-            label={t("auth.sign_out")}
-            destructive
-            onPress={() => auth.signOut().catch(() => {})}
+            label={t("settings.export_excel")}
+            value={busy === "export" ? t("common.loading") : undefined}
+            onPress={handleExport}
+            r={r}
+          />
+          <Divider />
+          <NavRow
+            label={t("settings.import_excel")}
+            value={busy === "import" ? t("common.loading") : undefined}
+            onPress={handleImport}
             r={r}
           />
         </Section>

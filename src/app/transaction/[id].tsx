@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft, Trash2 } from "lucide-react-native";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { DateField } from "@/components/DateField";
 import { Button, SectionLabel } from "@/components/ui";
 import { Pressable, ScrollView, Text, TextInput, View } from "@/tw";
 import {
@@ -42,6 +43,7 @@ export default function EditTransactionScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [occurredAt, setOccurredAt] = useState<string>("");
 
   useEffect(() => {
     if (!tx) return;
@@ -50,6 +52,7 @@ export default function EditTransactionScreen() {
     setCategoryId(tx.category_id);
     setAccountId(tx.account_id);
     setNote(tx.note ?? "");
+    setOccurredAt(tx.occurred_at);
   }, [tx]);
 
   const accounts = accountsQ.data ?? [];
@@ -86,6 +89,7 @@ export default function EditTransactionScreen() {
           account_id: accountId,
           category_id: categoryId,
           note: note.trim() || null,
+          occurred_at: occurredAt,
         },
       });
       router.back();
@@ -361,6 +365,16 @@ export default function EditTransactionScreen() {
               );
             })}
           </ScrollView>
+        </View>
+
+        {/* Date */}
+        <View
+          style={{
+            marginHorizontal: r.gutter,
+            marginTop: r.lerp(20, 28),
+          }}
+        >
+          <DateField value={occurredAt} onChange={setOccurredAt} />
         </View>
 
         {/* Note */}
